@@ -1,16 +1,17 @@
-// src/widgets/LayoutFooter/index.tsx
+import { useTheme } from '../../shared/lib/theme';
 
 export const Footer = () => {
+  const { theme } = useTheme();
+
   return (
-    <footer style={{ 
-      background: '#222', 
-      color: 'white', 
+    <footer style={{
+      backgroundColor: theme === 'light' ? '#333' : '#0a0a0a',
+      color: 'white',
       padding: '1rem',
       textAlign: 'center',
-      marginTop: 'auto' 
+      transition: 'all 0.3s ease'
     }}>
-      <p>© 2026 Мой Блог. Все права защищены.</p>
-      <p>Контакты: example@mail.com</p>
+      <p>© 2026 Мой блог</p>
     </footer>
   );
 };

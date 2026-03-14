@@ -13,6 +13,11 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+[data-theme='dark'] {
+  --background-color: #1a1a1a;
+  --text-color: #ffffff;
+}
+
 a {
   font-weight: 500;
   color: #646cff;

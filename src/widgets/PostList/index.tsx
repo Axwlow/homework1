@@ -1,5 +1,3 @@
-// src/widgets/PostList/index.tsx
-
 import { PostCard } from '../../entities/post/ui/PostCard';
 
 interface Post {
@@ -9,26 +7,19 @@ interface Post {
 }
 
 interface PostListProps {
-  posts: Post[];  // принимаем массив постов через props
+  posts: Post[];
 }
 
 export const PostList = ({ posts }: PostListProps) => {
   return (
-    <div style={{
-      maxWidth: '800px',
-      margin: '0 auto',
-      padding: '20px'
-    }}>
-      <h2 style={{ textAlign: 'center', marginBottom: '24px' }}>
-        Список постов ({posts.length})
-      </h2>
+    <>  {/* React.Fragment - нет лишнего div */}
       {posts.map(post => (
         <PostCard 
-          key={post.id} 
+          key={post.id}  // <-------------- key здесь!
           title={post.title}
           body={post.body}
         />
       ))}
-    </div>
+    </>
   );
 };
