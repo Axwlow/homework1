@@ -1,17 +1,18 @@
 import { useTheme } from '../../shared/lib/theme';
+import styles from './Header.module.css';
 
 export const Header = () => {
   const { theme } = useTheme();
 
+  // Выбираем класс в зависимости от темы
+  const headerClass = `${styles.header} ${
+    theme === 'light' ? styles.headerLight : styles.headerDark
+  }`;
+
   return (
-    <header style={{
-      backgroundColor: theme === 'light' ? '#4a90e2' : '#1a1a1a',
-      color: 'white',
-      padding: '1rem 2rem',
-      transition: 'all 0.3s ease'
-    }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <h1 style={{ margin: 0 }}>📝 Мой блог</h1>
+    <header className={headerClass}>
+      <div className={styles.container}>
+        <h1 className={styles.title}>📝 Мой блог</h1>
       </div>
     </header>
   );

@@ -1,3 +1,6 @@
+import styles from './Button.module.css';
+
+
 interface ButtonProps {
   children: string;
   onClick: () => void;
@@ -10,29 +13,26 @@ export const Button = ({
   variant = 'primary' 
 }: ButtonProps) => {
   
-  const styles = {
-    primary: {
-      backgroundColor: '#4a90e2',
-      color: 'white',
-      border: 'none'
-    },
-    secondary: {
-      backgroundColor: 'transparent',
-      color: '#4a90e2',
-      border: '1px solid #4a90e2'
-    }
-  };
+const buttonClass = `${styles.button} ${styles[variant]}`;
+
+
+  // const styles = {
+  //   primary: {
+  //     backgroundColor: '#4a90e2',
+  //     color: 'white',
+  //     border: 'none'
+  //   },
+  //   secondary: {
+  //     backgroundColor: 'transparent',
+  //     color: '#4a90e2',
+  //     border: '1px solid #4a90e2'
+  //   }
+  // };
 
   return (
     <button 
       onClick={onClick}
-      style={{
-        padding: '10px 20px',
-        borderRadius: '4px',
-        cursor: 'pointer',
-        fontSize: '16px',
-        ...styles[variant]
-      }}
+      className={buttonClass}
     >
       {children}
     </button>

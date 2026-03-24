@@ -1,80 +1,69 @@
-import { useState } from 'react';
-import '../App.css';
+import { useState, useCallback } from 'react';
 import { ThemeProvider } from '../shared/lib/theme';
 import { MainLayout } from '../shared/layouts/MainLayout';
 import { PostList } from '../widgets/PostList';
+import { PostLengthFilter } from '../features/PostLengthFilter/lib/ui/PostLengthFilter';
 import { ThemeSwitcher } from '../features/ThemeSwitcher/ui/ThemeSwitcher';
 import { Button } from '../shared/ui/Button/Button';
 import { Modal } from '../shared/ui/Modal/Modal';
+import { withLoading } from '../shared/lib/hoc/withLoading';
+import { mockPosts } from '../shared/lib/mocks/posts'; // импорт из моков
 
-
-const mockPosts = [
-  { 
-    id: 1, 
-    title: 'Как выучить React за неделю', 
-    body: 'Многие думают, что React сложный, но на самом деле...' 
-  },
-  { 
-    id: 2, 
-    title: 'TypeScript: начало работы', 
-    body: 'TypeScript помогает писать более надежный код...' 
-  },
-  { 
-    id: 3, 
-    title: 'Vite vs Create React App', 
-    body: 'Vite работает намного быстрее благодаря esbuild...' 
-  },
-  { 
-    id: 4, 
-    title: 'Props в React компонентах', 
-    body: 'Props позволяют передавать данные от родителя к ребенку...' 
-  }
-];
+// Оборачиваем PostList в HOC withLoading
+const PostListWithLoading = withLoading(PostList);
 
 function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [minTitleLength, setMinTitleLength] = useState(0);
+  // Убираем isLoading - он теперь не нужен на уровне App
+
+  const handleFilterChange = useCallback((length: number) => {
+    setMinTitleLength(length);
+  }, []);
 
   return (
     <ThemeProvider>
       <MainLayout>
         <div style={{ 
           display: 'flex', 
-          justifyContent: 'space-between',  // Изменили на space-between
+          justifyContent: 'space-between',
           alignItems: 'center',
           marginBottom: '20px' 
         }}>
-          <Button 
-            onClick={() => setIsModalOpen(true)}
-            variant="secondary"
-          >
+          <Button onClick={() => setIsModalOpen(true)} variant="secondary">
             ℹ️ О проекте
           </Button>
           <ThemeSwitcher />
         </div>
         
-        <PostList posts={mockPosts} />
+        <PostLengthFilter onFilterChange={handleFilterChange} />
+        
+        {/* isLoading={false} - теперь загрузка не на глобальном уровне */}
+        <PostListWithLoading 
+          posts={mockPosts}
+          minTitleLength={minTitleLength}
+          isLoading={false}
+        />
 
-        {/* Модалка */}
-        <Modal 
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          title="О проекте"
-        >
-          <p>Это учебный проект на React + TypeScript.</p>
-          <p>Что реализовано:</p>
-          <ul>
-            <li>Структура по FSD</li>
-            <li>Список постов с props</li>
-            <li>Переключение темы (Context)</li>
-            <li>React Portal для модалки</li>
-            <li>Переиспользуемые Button и Modal</li>
-          </ul>
-          <p>Версия: 1.0.0</p>
-          <div style={{ textAlign: 'right', marginTop: '20px' }}>
+        <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+          <Modal.Header>О проекте</Modal.Header>
+          <Modal.Body>
+            <p>Это учебный проект на React + TypeScript.</p>
+            <p>Что реализовано:</p>
+            <ul>
+              <li>Compound Components (Modal)</li>
+              <li>HOC withLoading</li>
+              <li>Комментарии с кнопкой "Показать все"</li>
+              <li>Загрузка комментариев при нажатии</li>
+              <li>Фильтрация по длине заголовка</li>
+              <li>Оптимизации: useMemo, useCallback</li>
+            </ul>
+          </Modal.Body>
+          <Modal.Footer>
             <Button onClick={() => setIsModalOpen(false)}>
               Закрыть
             </Button>
-          </div>
+          </Modal.Footer>
         </Modal>
       </MainLayout>
     </ThemeProvider>
