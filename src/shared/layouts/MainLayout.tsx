@@ -1,29 +1,27 @@
+import type { ReactNode } from 'react';
 import { useTheme } from '../lib/theme';
 import { Header } from '../../widgets/LayoutHeader';
 import { Footer } from '../../widgets/LayoutFooter';
-import type { CSSProperties } from 'react';
-// import type { ReactNode } from 'react';
+import styles from './MainLayout.module.css';
 
 interface MainLayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export const MainLayout = ({ children }: MainLayoutProps) => {
   const { theme } = useTheme();
 
-  const layoutStyle: CSSProperties = { 
-    backgroundColor: theme === 'light' ? '#f5f5f5' : '#1e1e1e',
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',  
-    transition: 'all 0.3s ease'
-  };
+  const layoutClass = `${styles.layout} ${
+    theme === 'light' ? styles.layoutLight : styles.layoutDark
+  }`;
 
   return (
-    <div style={layoutStyle}>
+    <div className={layoutClass}>
       <Header />
-      <main style={{ flex: 1, padding: '20px' }}>
-        {children}
+      <main className={styles.main}>
+        <div className={styles.contentWrapper}>
+          {children}
+        </div>
       </main>
       <Footer />
     </div>

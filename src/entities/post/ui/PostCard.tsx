@@ -1,4 +1,5 @@
 import { useTheme } from '../../../shared/lib/theme';
+import styles from './PostCard.module.css';
 
 interface PostCardProps {
   title: string;
@@ -8,18 +9,20 @@ interface PostCardProps {
 export const PostCard = ({ title, body }: PostCardProps) => {
   const { theme } = useTheme();
 
+
+  const cardClass = `${styles.card} ${
+    theme === 'light' ? styles.cardLight : styles.cardDark
+  }`;
+
+
+  const bodyClass = `${styles.body} ${
+    theme === 'light' ? styles.bodyLight : styles.bodyDark
+  }`;
+
   return (
-    <div style={{
-      border: `1px solid ${theme === 'light' ? '#ddd' : '#444'}`,
-      borderRadius: '8px',
-      padding: '16px',
-      marginBottom: '16px',
-      backgroundColor: theme === 'light' ? '#f9f9f9' : '#2d2d2d',
-      color: theme === 'light' ? '#333' : '#fff',
-      transition: 'all 0.3s ease'
-    }}>
-      <h3 style={{ marginTop: 0 }}>{title}</h3>
-      <p style={{ color: theme === 'light' ? '#666' : '#ccc' }}>{body}</p>
+    <div className={cardClass}>
+      <h3 className={styles.title}>{title}</h3>
+      <p className={bodyClass}>{body}</p>
     </div>
   );
 };

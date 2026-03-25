@@ -1,0 +1,104 @@
+.commentList {
+  margin-top: 12px;
+}
+
+.toggleButton {
+  background: none;
+  border: none;
+  color: #4a90e2;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 20px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggleButton:hover {
+  background: rgba(74, 144, 226, 0.1);
+}
+
+.count {
+  color: #999;
+  font-size: 0.75rem;
+}
+
+.commentsContainer {
+  margin-top: 12px;
+  animation: fadeIn 0.2s ease;
+}
+
+.comment {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.commentHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.author {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #333;
+}
+
+.date {
+  font-size: 0.7rem;
+  color: #999;
+  margin-left: auto;
+}
+
+.commentText {
+  margin: 0 0 0 38px;
+  font-size: 0.85rem;
+  color: #555;
+  line-height: 1.4;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Темная тема */
+:global(.dark) .comment {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:global(.dark) .author {
+  color: #fff;
+}
+
+:global(.dark) .commentText {
+  color: #ccc;
+}
+
+:global(.dark) .toggleButton {
+  color: #6c9fdf;
+}
