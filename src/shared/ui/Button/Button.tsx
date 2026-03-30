@@ -1,38 +1,30 @@
+import React, { type ButtonHTMLAttributes, type ReactNode } from 'react';
 import styles from './Button.module.css';
 
-
-interface ButtonProps {
-  children: string;
-  onClick: () => void;
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  children: ReactNode;
   variant?: 'primary' | 'secondary';
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
 }
 
-export const Button = ({ 
-  children, 
-  onClick, 
-  variant = 'primary' 
+export const Button = ({
+  children,
+  onClick,
+  variant = 'primary',
+  disabled = false,
+  type = 'button',
+  className = '',
+  ...restProps
 }: ButtonProps) => {
-  
-const buttonClass = `${styles.button} ${styles[variant]}`;
-
-
-  // const styles = {
-  //   primary: {
-  //     backgroundColor: '#4a90e2',
-  //     color: 'white',
-  //     border: 'none'
-  //   },
-  //   secondary: {
-  //     backgroundColor: 'transparent',
-  //     color: '#4a90e2',
-  //     border: '1px solid #4a90e2'
-  //   }
-  // };
+  const buttonClass = `${styles.button} ${styles[variant]} ${className}`;
 
   return (
-    <button 
-      onClick={onClick}
+    <button
+      type={type}
       className={buttonClass}
+      onClick={onClick}
+      disabled={disabled}
+      {...restProps}
     >
       {children}
     </button>
