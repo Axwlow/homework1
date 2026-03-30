@@ -1,11 +1,15 @@
+import { Provider } from 'react-redux';
 import { ThemeProvider } from '../shared/lib/theme';
 import { AppRouter } from './providers/router/AppRouter';
+import { store } from './providers/store';
 
 function App() {
   return (
-    <ThemeProvider>
-      <AppRouter />
-    </ThemeProvider>
+    <Provider store={store}>
+      <ThemeProvider>
+        <AppRouter />
+      </ThemeProvider>
+    </Provider>
   );
 }
 

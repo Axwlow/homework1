@@ -1,40 +1,32 @@
-// users/:id/todos
-
 import { useParams } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { api } from '../shared/api/jsonPlaceholder';
-import type { Todo } from '../shared/api/jsonPlaceholder';
+import { useGetTodosByUserIdQuery, useUpdateTodoMutation } from '../entities/todo/api/todosApi';
 import { UserTabs } from '../widgets/UserTabs/UserTabs';
 import styles from './Pages.module.css';
 
 export const UserTodosPage = () => {
   const { id } = useParams();
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const userId = Number(id);
+  
+  const { data: todos = [], isLoading, isError } = useGetTodosByUserIdQuery(userId);
+  const [updateTodo] = useUpdateTodoMutation();
 
-  useEffect(() => {
-    api.getTodosByUserId(Number(id)).then(data => {
-      setTodos(data);
-      setLoading(false);
-    });
-  }, [id]);
-
-  const toggleTodo = (todoId: number) => {
-    setTodos(prev =>
-      prev.map(todo =>
-        todo.id === todoId ? { ...todo, completed: !todo.completed } : todo
-      )
-    );
+  const toggleTodo = async (todoId: number, completed: boolean) => {
+    try {
+      await updateTodo({ id: todoId, completed: !completed });
+    } catch (err) {
+      console.error('Ошибка обновления задачи:', err);
+    }
   };
 
-  if (loading) return <div className={styles.loading}>Загрузка задач...</div>;
+  if (isLoading) return <div className={styles.loading}>Загрузка задач...</div>;
+  if (isError) return <div className={styles.error}>Ошибка загрузки задач</div>;
 
   const completedCount = todos.filter(t => t.completed).length;
 
   return (
     <div className={styles.page}>
-      <UserTabs userId={Number(id)} activeTab="todos" />
-      <h1>Задачи пользователя #{id}</h1>
+      <UserTabs userId={userId} activeTab="todos" />
+      <h1>Задачи пользователя #{userId}</h1>
       <div className={styles.todosStats}>
         Выполнено: {completedCount} / {todos.length}
       </div>
@@ -43,7 +35,7 @@ export const UserTodosPage = () => {
           <div 
             key={todo.id} 
             className={`${styles.todoItem} ${todo.completed ? styles.completed : ''}`}
-            onClick={() => toggleTodo(todo.id)}
+            onClick={() => toggleTodo(todo.id, todo.completed)}
           >
             <input type="checkbox" checked={todo.completed} readOnly />
             <span>{todo.title}</span>

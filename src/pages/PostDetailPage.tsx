@@ -1,26 +1,28 @@
-// posts/:id
-
 import { useParams, Link } from 'react-router-dom';
-import { usePosts } from '../features/PostList/model/hooks/usePosts';
-import { api } from '../shared/api/jsonPlaceholder';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useGetPostByIdQuery } from '../entities/post/api/postsApi';
+import { useGetCommentsByPostIdQuery } from '../entities/comment/api/commentsApi';
 import styles from './Pages.module.css';
 
 export const PostDetailPage = () => {
   const { id } = useParams();
-  const { post, loading, error } = usePosts({ postId: Number(id) });
-  const [comments, setComments] = useState([]);
+  const postId = Number(id);
+  
+  // RTK Query автоматически кэширует запросы
+  const { data: post, isLoading: postLoading, isError: postError } = useGetPostByIdQuery(postId);
+  const { data: comments = [], isLoading: commentsLoading } = useGetCommentsByPostIdQuery(postId, {
+    skip: !post, // не загружаем комментарии, пока не загружен пост
+  });
+  
   const [showComments, setShowComments] = useState(false);
 
-  useEffect(() => {
-    if (post?.id) {
-      api.getCommentsByPostId(post.id).then(setComments);
-    }
-  }, [post]);
-
-  if (loading) return <div className={styles.loading}>Загрузка поста...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
+  if (postLoading) return <div className={styles.loading}>Загрузка поста...</div>;
+  if (postError) return <div className={styles.error}>Ошибка загрузки поста</div>;
   if (!post) return <div className={styles.notFound}>Пост не найден</div>;
+
+  const handleToggleComments = () => {
+    setShowComments(!showComments);
+  };
 
   return (
     <div className={styles.page}>
@@ -38,17 +40,27 @@ export const PostDetailPage = () => {
 
       <button 
         className={styles.commentsButton}
-        onClick={() => setShowComments(!showComments)}
+        onClick={handleToggleComments}
       >
-        {showComments ? 'Скрыть комментарии' : `Показать комментарии (${comments.length})`}
+        {showComments ? '▲ Скрыть комментарии' : `💬 Показать комментарии (${comments.length})`}
       </button>
 
       {showComments && (
         <div className={styles.commentsList}>
-          {comments.map((comment: any) => (
+          {commentsLoading && (
+            <div className={styles.commentLoading}>⏳ Загрузка комментариев...</div>
+          )}
+          
+          {!commentsLoading && comments.length === 0 && (
+            <div className={styles.commentEmpty}>Нет комментариев к этому посту</div>
+          )}
+          
+          {!commentsLoading && comments.map((comment) => (
             <div key={comment.id} className={styles.comment}>
-              <strong>{comment.name}</strong>
-              <small>{comment.email}</small>
+              <div className={styles.commentHeader}>
+                <strong>{comment.name}</strong>
+                <span className={styles.commentEmail}>{comment.email}</span>
+              </div>
               <p>{comment.body}</p>
             </div>
           ))}
