@@ -1,0 +1,28 @@
+.button {
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+/* Светлая тема */
+.buttonLight {
+  background-color: #333;
+  color: white;
+  border: none;
+}
+
+/* Темная тема */
+.buttonDark {
+  background-color: #fff;
+  color: #333;
+  border: 1px solid #666;
+}
+
+/* Эффект при наведении */
+.button:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
