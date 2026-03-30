@@ -1,23 +1,18 @@
 import { useTheme } from '../../../shared/lib/theme';
+import styles from './ThemeSwitcher.module.css';
 
 export const ThemeSwitcher = () => {
   const { theme, toggleTheme } = useTheme();
 
-  const buttonStyle = {
-    padding: '8px 16px',
-    borderRadius: '4px',
-    border: 'none',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-    backgroundColor: theme === 'light' ? '#333' : '#fff',
-    color: theme === 'light' ? '#fff' : '#333',
-    transition: 'all 0.3s ease'
-  };
+  
+  const buttonClass = `${styles.button} ${
+    theme === 'light' ? styles.buttonLight : styles.buttonDark
+  }`;
 
   return (
     <button 
       onClick={toggleTheme}
-      style={buttonStyle}
+      className={buttonClass}
     >
       {theme === 'light' ? '🌙 Темная' : '☀️ Светлая'}
     </button>

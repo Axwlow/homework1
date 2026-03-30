@@ -1,0 +1,25 @@
+.footer {
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  margin-top: auto;
+}
+
+/* Светлая тема */
+.footerLight {
+  background-color: #333;
+  color: white;
+}
+
+/* Темная тема */
+.footerDark {
+  background-color: #0a0a0a;
+  color: #ccc;
+  border-top: 1px solid #333;
+}
+
+/* Текст */
+.text {
+  margin: 0;
+  font-size: 0.9rem;
+}

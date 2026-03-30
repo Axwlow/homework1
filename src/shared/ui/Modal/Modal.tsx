@@ -1,101 +1,82 @@
-import { useEffect } from 'react';
-import type { ReactNode } from 'react';
+import /*React,*/ { type ReactNode, createContext, useContext, useEffect, /*type MouseEventHandler */} from 'react';
 import ReactDOM from 'react-dom';
+import styles from './Modal.module.css';
+
+interface ModalContextType {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const ModalContext = createContext<ModalContextType | null>(null);
+
+const useModal = (): ModalContextType => {
+  const context = useContext(ModalContext);
+  if (!context) {
+    throw new Error('Modal components must be used within Modal');
+  }
+  return context;
+};
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
-  title?: string;
 }
 
-export const Modal = ({ isOpen, onClose, children, title }: ModalProps) => {
-  // Блокируем прокрутку страницы, когда модалка открыта
+export const Modal = ({ isOpen, onClose, children }: ModalProps) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
     }
-    
     return () => {
       document.body.style.overflow = 'unset';
     };
   }, [isOpen]);
 
-  // Если модалка закрыта - не рендерим ничего
   if (!isOpen) return null;
 
-  // Используем React Portal для рендера в body
   return ReactDOM.createPortal(
-    <div style={overlayStyle} onClick={onClose}>
-      <div 
-        style={modalStyle} 
-        onClick={(e) => e.stopPropagation()} // Чтобы клик внутри не закрывал
-      >
-        <div style={headerStyle}>
-          <h2 style={{ margin: 0 }}>{title || 'О проекте'}</h2>
-          <button 
-            onClick={onClose}
-            style={closeButtonStyle}
-          >
-            ×
-          </button>
-        </div>
-        <div style={contentStyle}>
+    <ModalContext.Provider value={{ isOpen, onClose }}>
+      <div className={styles.overlay} onClick={onClose}>
+        <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
           {children}
         </div>
       </div>
-    </div>,
-    document.body // Рендерим прямо в body
+    </ModalContext.Provider>,
+    document.body
   );
 };
 
-// Стили
-const overlayStyle: React.CSSProperties = {
-  position: 'fixed',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  zIndex: 1000
+interface ModalHeaderProps {
+  children: ReactNode;
+}
+
+Modal.Header = ({ children }: ModalHeaderProps) => {
+  const { onClose } = useModal();
+  return (
+    <div className={styles.header}>
+      <h2 className={styles.title}>{children}</h2>
+      <button className={styles.closeButton} onClick={onClose}>
+        ×
+      </button>
+    </div>
+  );
 };
 
-const modalStyle: React.CSSProperties = {
-  backgroundColor: 'white',
-  borderRadius: '8px',
-  padding: '20px',
-  maxWidth: '500px',
-  width: '90%',
-  maxHeight: '80vh',
-  overflow: 'auto',
-  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+interface ModalBodyProps {
+  children: ReactNode;
+}
+
+Modal.Body = ({ children }: ModalBodyProps) => {
+  return <div className={styles.content}>{children}</div>;
 };
 
-const headerStyle: React.CSSProperties = {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  marginBottom: '20px',
-  paddingBottom: '10px',
-  borderBottom: '1px solid #eee',
-  color: '#000'
-};
+interface ModalFooterProps {
+  children: ReactNode;
+}
 
-const closeButtonStyle: React.CSSProperties = {
-  background: 'none',
-  border: 'none',
-  fontSize: '24px',
-  cursor: 'pointer',
-  padding: '0 8px',
-  color: '#000'
-};
-
-const contentStyle: React.CSSProperties = {
-  lineHeight: '1.6',
-  color: '#000'
+Modal.Footer = ({ children }: ModalFooterProps) => {
+  return <div className={styles.footer}>{children}</div>;
 };
